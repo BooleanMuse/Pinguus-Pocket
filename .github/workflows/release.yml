@@ -1,0 +1,33 @@
+# A tag vX.Y.Z makes the GitHub Release, with the files of release-files/vX.Y.Z
+# (PinguusPocket.apk, PinguusPocket_Windows.zip, PinguusPocket_web.zip).
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: release-files
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          test -d "$TAG" || { echo "release-files has no folder $TAG"; exit 1; }
+          cat > notes.md <<'EOF'
+          **Pinguus Pocket** — 48 pads, each one a clip (sound + picture). Play, record a loop, get a YTPMV video.
+
+          | File | |
+          |---|---|
+          | `PinguusPocket.apk` | Android 10+ (allow "install unknown apps") |
+          | `PinguusPocket_Windows.zip` | Windows: unzip, open PinguusPocket.exe (includes yt-dlp for YouTube) |
+          | `PinguusPocket_web.zip` | the web version (4 files) for any static host — or use it at https://booleanmuse.github.io/Pinguus-Pocket/app/ |
+
+          Manual: https://booleanmuse.github.io/Pinguus-Pocket/
+          EOF
+          gh release create "$TAG" "$TAG"/* --repo "$GITHUB_REPOSITORY" --title "Pinguus Pocket ${TAG#v}" --notes-file notes.md
