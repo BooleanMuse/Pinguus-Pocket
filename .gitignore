@@ -1,0 +1,21 @@
+# builds
+android/build_apk/
+android/build_pc/
+android/build_web/
+android/web/site/
+android/web/PinguusPocket_web.zip
+android/PinguusPocket_Windows/
+android/*.zip
+*.apk
+*.idsig
+*.exe
+*.dll
+*.o
+*.a
+# private: never published
+android/pocket_data/
+pocket_data/
+*.keystore
+yt-dlp.exe
+# test clips (other people's media)
+android/web/test_clips/
