@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinguus Pocket</title>
+<meta name="description" content="Pinguus Pocket: 48 pads, each one a clip (sound + picture). Play, record a loop, get a YTPMV video. Android, Windows, web. Works with the EP-133 K.O. II.">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c12; --panel: #181924; --panel2: #20212f; --field: #2e3040; --field-hi: #484a64; --border: #6e708c; --line: #2c2d3e;
+  --text: #f5f5f5; --dim: #a0a2ba; --faint: #60627c;
+  --green: #78e68c; --yellow: #ffde5a; --rose: #ff6eaa; --cyan: #6ec8ff; --red: #ff5f5f; --ink: #101016;
+  --ko-body: #c6c7c2; --ko-key: #e8e8e3; --ko-ink: #262628; --ko-orange: #ff6020;
+  --px: 'Silkscreen', monospace; --mono: 'Space Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 16px; line-height: 1.6; }
+a { color: var(--cyan); }
+img { max-width: 100%; display: block; image-rendering: pixelated; }
+/* language */
+body.es [lang="en"], body.en [lang="es"] { display: none !important; }
+/* top bar, like the app's */
+.bar { position: sticky; top: 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 8px 16px; background: var(--bg); border-bottom: 2px solid var(--line); flex-wrap: wrap; }
+.bar .logo { width: 44px; height: 44px; }
+.bar .name { font-family: var(--px); font-size: 20px; margin-right: auto; color: var(--text); text-decoration: none; }
+.btn { font-family: var(--px); font-size: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; background: var(--field); color: var(--text);
+  border: 2px solid var(--border); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--field-hi); }
+.btn.green { background: var(--green); color: var(--ink); border-color: var(--green); }
+.btn.yellow { background: var(--yellow); color: var(--ink); border-color: var(--yellow); }
+.btn.rose { background: var(--rose); color: var(--ink); border-color: var(--rose); }
+.btn.cyan { background: var(--cyan); color: var(--ink); border-color: var(--cyan); }
+.btn.big { font-size: 18px; padding: 16px 20px; }
+.lang .btn { padding: 8px 10px; }
+.lang .btn.on { background: var(--yellow); color: var(--ink); border-color: var(--yellow); }
+/* hero */
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; max-width: 1180px; margin: 0 auto; padding: 48px 16px 24px; }
+.hero h1 { font-family: var(--px); font-size: clamp(34px, 6vw, 64px); line-height: 1.05; margin: 0 0 12px; }
+.hero h1 span { color: var(--rose); }
+.hero p.tag { font-size: 18px; color: var(--dim); margin: 0 0 24px; }
+.hero .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.hero .plat { margin-top: 18px; font-family: var(--px); font-size: 13px; color: var(--faint); }
+/* the K.O. II-like pad block */
+.ko { background: var(--ko-body); padding: 14px; border-radius: 4px; box-shadow: 0 0 0 2px #9fa09b inset; }
+.ko .groups { display: grid; grid-template-columns: repeat(4, 1fr) 2fr; gap: 8px; margin-bottom: 12px; }
+.ko .g { background: #3a3a3e; color: #fff; font-family: var(--px); text-align: center; padding: 8px 0; font-size: 20px; }
+.ko .g.on { background: var(--ko-orange); color: var(--ko-ink); }
+.ko .sw { background: #1e1e20; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; gap: 3px; font-family: var(--px); font-size: 12px; }
+.ko .sw span { display: grid; place-items: center; color: #fff; }
+.ko .sw span.on { background: var(--ko-orange); color: var(--ko-ink); }
+.ko .pads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ko .pad { aspect-ratio: 1; background: var(--ko-key); border: 2px solid #96968f; display: grid; place-items: center; font-family: var(--px); font-size: 28px; color: var(--ko-ink);
+  cursor: pointer; transition: transform .05s; position: relative; overflow: hidden; user-select: none; }
+.ko .pad:active, .ko .pad.hit { transform: scale(.96); }
+.ko .pad.clip { color: #fff; border-color: var(--c); background: radial-gradient(circle at 50% 55%, var(--c) 0 30%, #20212f 31%); }
+.ko .pad.clip.hit { background: var(--c); }
+.ko .pad small { position: absolute; left: 4px; bottom: 2px; font-size: 11px; color: #fff; text-shadow: 0 1px 0 #000; }
+/* sections */
+main { max-width: 1180px; margin: 0 auto; padding: 0 16px 64px; }
+section { margin-top: 56px; }
+h2 { font-family: var(--px); font-size: 28px; color: var(--green); margin: 0 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--line); }
+h3 { font-family: var(--px); font-size: 18px; color: var(--yellow); margin: 28px 0 8px; }
+.panel { background: var(--panel); border: 2px solid var(--line); padding: 20px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.feat { background: var(--panel); border: 2px solid var(--line); padding: 16px; }
+.feat b { font-family: var(--px); font-weight: normal; display: block; font-size: 15px; margin-bottom: 6px; }
+.feat:nth-child(6n+1) b { color: var(--green); } .feat:nth-child(6n+2) b { color: var(--yellow); } .feat:nth-child(6n+3) b { color: var(--rose); }
+.feat:nth-child(6n+4) b { color: var(--cyan); } .feat:nth-child(6n+5) b { color: var(--ko-orange); } .feat:nth-child(6n) b { color: var(--green); }
+.feat p { margin: 0; color: var(--dim); font-size: 14px; }
+.shot { border: 2px solid var(--border); margin: 12px 0; }
+figure { margin: 16px 0; } figcaption { color: var(--faint); font-size: 13px; margin-top: 6px; }
+dl.keys { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 8px 0; }
+dl.keys dt { font-family: var(--px); font-size: 13px; color: var(--ink); background: var(--yellow); padding: 2px 8px; align-self: start; }
+dl.keys dd { margin: 0; color: var(--text); }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { font-family: var(--px); font-size: 13px; text-decoration: none; color: var(--text); background: var(--field); border: 2px solid var(--border); padding: 6px 10px; }
+.toc a:hover { background: var(--field-hi); }
+.note { border-left: 4px solid var(--rose); padding: 8px 14px; background: var(--panel2); color: var(--dim); margin: 12px 0; }
+code, pre { font-family: var(--mono); background: var(--panel2); color: var(--yellow); }
+code { padding: 1px 5px; }
+pre { padding: 12px; overflow-x: auto; border: 2px solid var(--line); }
+.dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.dl .feat .btn { margin-top: 10px; }
+footer { border-top: 2px solid var(--line); padding: 24px 16px; text-align: center; color: var(--faint); font-size: 13px; }
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; padding-top: 24px; }
+  .grid3, .dl { grid-template-columns: 1fr; }
+  .bar .hide-s { display: none; }
+  dl.keys { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body class="es">
+<div class="bar">
+  <img class="logo" src="img/logo.png" alt="">
+  <a class="name" href="#">PINGUUS POCKET</a>
+  <a class="btn hide-s" href="#manual"><span lang="es">MANUAL</span><span lang="en">MANUAL</span></a>
+  <a class="btn hide-s" href="#download"><span lang="es">DESCARGAR</span><span lang="en">DOWNLOAD</span></a>
+  <a class="btn green" href="app/">▶ <span lang="es">ABRIR WEB</span><span lang="en">OPEN WEB</span></a>
+  <span class="lang"><button class="btn on" data-l="es">ES</button><button class="btn" data-l="en">EN</button></span>
+</div>
+
+<div class="hero">
+  <div>
+    <h1>PINGUUS<br><span>POCKET</span></h1>
+    <p class="tag" lang="es">48 pads, cada uno es un clip: su sonido <b>y</b> su imagen. Tócalos, graba un loop y sale un video YTPMV. Funciona con la Teenage Engineering EP-133 K.O. II.</p>
+    <p class="tag" lang="en">48 pads, each one a clip: its sound <b>and</b> its picture. Play them, record a loop and get a YTPMV video. Works with the Teenage Engineering EP-133 K.O. II.</p>
+    <div class="cta">
+      <a class="btn green big" href="app/">▶ <span lang="es">USAR EN EL NAVEGADOR</span><span lang="en">PLAY IN THE BROWSER</span></a>
+      <a class="btn yellow big" href="#download">⬇ <span lang="es">DESCARGAR</span><span lang="en">DOWNLOAD</span></a>
+    </div>
+    <div class="plat">ANDROID · WINDOWS · WEB · EP-133 K.O. II</div>
+  </div>
+  <div class="ko" aria-label="pads">
+    <div class="groups"><div class="g on">A</div><div class="g">B</div><div class="g">C</div><div class="g">D</div><div class="sw"><span class="on">POCKET</span><span>KO II</span></div></div>
+    <div class="pads" id="pads"></div>
+  </div>
+</div>
+
+<main>
+<section id="what">
+  <h2 lang="es">QUÉ HACE</h2><h2 lang="en">WHAT IT DOES</h2>
+  <div class="grid3">
+    <div class="feat"><b>48 PADS</b><p lang="es">4 grupos × 12, en el orden de la K.O. II (7 8 9 / 4 5 6 / 1 2 3 / . 0 E). Toque, mantener, encender/apagar o LOOP a tiempo.</p><p lang="en">4 groups × 12, in the K.O. II order (7 8 9 / 4 5 6 / 1 2 3 / . 0 E). One shot, hold, on/off or LOOP in time.</p></div>
+    <div class="feat"><b>VIDEO</b><p lang="es">Cada pad es una caja en el video: plantillas de grid, capas, PNG y GIF transparentes, efectos YTPMV en cada golpe y VIDEO FX.</p><p lang="en">Each pad is a box in the video: grid templates, layers, transparent PNG and GIF, YTPMV effects on every hit and VIDEO FX.</p></div>
+    <div class="feat"><b>SONIDO + GLITCH</b><p lang="es">Corte, afinación, filtros, bitcrush, eco, reverb y GLITCH: granular, slice shuffle, tape stop, wobble, ring mod, CD skips.</p><p lang="en">Trim, tuning, filters, bitcrush, echo, reverb and GLITCH: granular, slice shuffle, tape stop, wobble, ring mod, CD skips.</p></div>
+    <div class="feat"><b>CLIPS</b><p lang="es">Archivos, cámara, micrófono, cámara en vivo, grabar otra app, YouTube y clips al azar del Internet Archive.</p><p lang="en">Files, camera, microphone, live camera, grab another app, YouTube and random clips from the Internet Archive.</p></div>
+    <div class="feat"><b>EP-133 K.O. II</b><p lang="es">Toca Pocket desde la KO II o al revés, sincroniza el tempo, manda samples a sus pads (con o sin efectos), UNDO, y trae sus sonidos.</p><p lang="en">Play Pocket from the KO II or the other way round, sync the tempo, send samples to its pads (with or without effects), UNDO, and bring its sounds.</p></div>
+    <div class="feat"><b>EXPORTAR</b><p lang="es">MP4 16:9, 9:16 o 1:1: un loop, la canción entera o una TOMA EN VIVO de lo que tocas.</p><p lang="en">MP4 16:9, 9:16 or 1:1: a loop, the whole song or a LIVE TAKE of what you play.</p></div>
+  </div>
+  <figure><img class="shot" src="img/layers.png" alt="Layout screen with layers"><figcaption lang="es">La pantalla de layout: las capas a la izquierda, el video a la derecha.</figcaption><figcaption lang="en">The layout screen: the layers on the left, the video on the right.</figcaption></figure>
+</section>
+
+<section id="download">
+  <h2 lang="es">DESCARGAR</h2><h2 lang="en">DOWNLOAD</h2>
+  <div class="dl">
+    <div class="feat"><b>ANDROID</b><p lang="es">El APK (Android 10 o más nuevo). Para instalarlo, permite "instalar apps de origen desconocido".</p><p lang="en">The APK (Android 10 or newer). To install it, allow "install unknown apps".</p>
+      <a class="btn green" href="https://github.com/BooleanMuse/Pinguus-Pocket/releases/latest/download/PinguusPocket.apk">⬇ APK</a></div>
+    <div class="feat"><b>WINDOWS</b><p lang="es">Descomprime el zip y abre PinguusPocket.exe. Incluye yt-dlp para bajar de YouTube.</p><p lang="en">Unzip it and open PinguusPocket.exe. It includes yt-dlp to download from YouTube.</p>
+      <a class="btn yellow" href="https://github.com/BooleanMuse/Pinguus-Pocket/releases/latest/download/PinguusPocket_Windows.zip">⬇ WINDOWS ZIP</a></div>
+    <div class="feat"><b>WEB</b><p lang="es">Úsalo aquí mismo, o baja los 4 archivos para subirlos a tu propio sitio (Neocities, etc.).</p><p lang="en">Use it right here, or download the 4 files to put them on your own site (Neocities, etc.).</p>
+      <a class="btn green" href="app/">▶ <span lang="es">ABRIR</span><span lang="en">OPEN</span></a> <a class="btn" href="https://github.com/BooleanMuse/Pinguus-Pocket/releases/latest/download/PinguusPocket_web.zip">⬇ ZIP</a></div>
+  </div>
+  <p class="note" lang="es">Todas las versiones: <a href="https://github.com/BooleanMuse/Pinguus-Pocket/releases">Releases</a> · Código: <a href="https://github.com/BooleanMuse/Pinguus-Pocket">GitHub</a></p>
+  <p class="note" lang="en">All versions: <a href="https://github.com/BooleanMuse/Pinguus-Pocket/releases">Releases</a> · Code: <a href="https://github.com/BooleanMuse/Pinguus-Pocket">GitHub</a></p>
+</section>
+
+<section id="manual">
+  <h2>MANUAL</h2>
+  <div class="toc">
+    <a href="#m-start"><span lang="es">EMPEZAR</span><span lang="en">START</span></a>
+    <a href="#m-bar"><span lang="es">BARRA</span><span lang="en">TOP BAR</span></a>
+    <a href="#m-song"><span lang="es">PATRONES Y CANCIÓN</span><span lang="en">PATTERNS + SONG</span></a>
+    <a href="#m-editor"><span lang="es">EDITOR DE PAD</span><span lang="en">PAD EDITOR</span></a>
+    <a href="#m-glitch">GLITCH</a>
+    <a href="#m-layout"><span lang="es">LAYOUT Y CAPAS</span><span lang="en">LAYOUT + LAYERS</span></a>
+    <a href="#m-fx">VIDEO FX</a>
+    <a href="#m-clips">CLIPS</a>
+    <a href="#m-video"><span lang="es">EXPORTAR</span><span lang="en">EXPORT</span></a>
+    <a href="#m-ko">EP-133 K.O. II</a>
+    <a href="#m-projects"><span lang="es">PROYECTOS</span><span lang="en">PROJECTS</span></a>
+    <a href="#m-phone"><span lang="es">TELÉFONO Y PC</span><span lang="en">PHONE + PC</span></a>
+    <a href="#m-build"><span lang="es">COMPILAR</span><span lang="en">BUILD</span></a>
+  </div>
+
+  <h3 id="m-start"><span lang="es">EMPEZAR</span><span lang="en">GETTING STARTED</span></h3>
+  <div lang="es">
+    <p>1. Toca <b>+</b> (o un pad vacío) y elige videos, GIFs, imágenes o sonidos. Cada archivo va a un pad del grupo que tienes en pantalla.<br>
+    2. Toca los pads: suenan y su imagen aparece en el video.<br>
+    3. Toca <b>PLAY</b> y luego <b>REC</b> para grabar un loop encima. Se graba con metrónomo y cuantizado a 1/16.<br>
+    4. Toca <b>VIDEO</b> para sacar el MP4.</p>
+    <p>El proyecto se guarda solo. Los deslizadores se arrastran; doble toque los regresa a su valor normal.</p>
+  </div>
+  <div lang="en">
+    <p>1. Tap <b>+</b> (or an empty pad) and pick videos, GIFs, pictures or sounds. Each file goes into a pad of the group on screen.<br>
+    2. Tap the pads: they sound and their picture shows in the video.<br>
+    3. Tap <b>PLAY</b>, then <b>REC</b> to record a loop over it. It records with a metronome, quantized to 1/16.<br>
+    4. Tap <b>VIDEO</b> to make the MP4.</p>
+    <p>The project saves itself. Drag the sliders; a double tap sets them back to normal.</p>
+  </div>
+  <figure><img class="shot" src="img/main.png" alt="Main screen"></figure>
+
+  <h3 id="m-bar"><span lang="es">LA BARRA DE ARRIBA</span><span lang="en">THE TOP BAR</span></h3>
+  <dl class="keys" lang="es">
+    <dt>LOGO</dt><dd>El menú: PHONE, KO II MIDI, KO II SAMPLES, PROJECT.</dd>
+    <dt>EDIT / PLAY</dt><dd>PLAY es solo para tocar: sin esquinas de lápiz ni de loop y sin mantener para editar; el pad entero suena. EDIT las regresa.</dd>
+    <dt>+</dt><dd>Agregar clips.</dd>
+    <dt>▶ ■ · ●</dt><dd>Tocar / parar el loop · grabar encima (overdub).</dd>
+    <dt>METRÓNOMO · 1/16</dt><dd>Clic mientras grabas · cuantizar (1/16, 1/8, libre).</dd>
+    <dt>− 120 + · BARS</dt><dd>Tempo · largo del loop, de 1 a 8 compases.</dd>
+    <dt>DESHACER · BASURA</dt><dd>Deshace la última toma · borra el patrón (dos toques).</dd>
+    <dt>LÁPIZ</dt><dd>Luego toca un pad para abrir su editor.</dd>
+    <dt>LAYOUT</dt><dd>Acomodar las cajas del video (ver Layout y capas).</dd>
+    <dt>MIX</dt><dd>M = silenciar un pad, S = oír solo los pads con S.</dd>
+    <dt>PANTALLA COMPLETA</dt><dd>El video muestra solo el último pad tocado.</dd>
+    <dt>FX · VIDEO</dt><dd>Efectos sobre todo el video · exportar.</dd>
+  </dl>
+  <dl class="keys" lang="en">
+    <dt>LOGO</dt><dd>The menu: PHONE, KO II MIDI, KO II SAMPLES, PROJECT.</dd>
+    <dt>EDIT / PLAY</dt><dd>PLAY is only for playing: no pencil or loop corners, no hold-to-edit; the whole pad plays. EDIT brings them back.</dd>
+    <dt>+</dt><dd>Add clips.</dd>
+    <dt>▶ ■ · ●</dt><dd>Play / stop the loop · record over it (overdub).</dd>
+    <dt>METRONOME · 1/16</dt><dd>Click while recording · quantize (1/16, 1/8, free).</dd>
+    <dt>− 120 + · BARS</dt><dd>Tempo · loop length, 1 to 8 bars.</dd>
+    <dt>UNDO · TRASH</dt><dd>Undo the last take · clear the pattern (tap twice).</dd>
+    <dt>PENCIL</dt><dd>Then tap a pad to open its editor.</dd>
+    <dt>LAYOUT</dt><dd>Place the video's boxes (see Layout and layers).</dd>
+    <dt>MIX</dt><dd>M = mute a pad, S = hear only the pads with S.</dd>
+    <dt>FULL SCREEN</dt><dd>The video shows only the last pad played.</dd>
+    <dt>FX · VIDEO</dt><dd>Effects over the whole video · export.</dd>
+  </dl>
+  <div lang="es"><p>En cada pad: el <b>lápiz</b> (esquina de arriba) abre su editor; también puedes mantenerlo presionado. El <b>loop</b> (esquina de abajo) repite video y sonido a tiempo hasta que lo vuelves a tocar, y también se graba.</p></div>
+  <div lang="en"><p>On each pad: the <b>pencil</b> (top corner) opens its editor; you can also hold the pad. The <b>loop</b> (bottom corner) repeats video and sound in time until you tap it again, and it is recorded too.</p></div>
+
+  <h3 id="m-song"><span lang="es">PATRONES Y CANCIÓN</span><span lang="en">PATTERNS AND SONG</span></h3>
+  <div lang="es"><p><b>A–H</b> son 8 patrones. Mientras suena, el siguiente entra al terminar el loop. El botón de copiar pasa este patrón al siguiente vacío. <b>SONG</b>: toca patrones en orden para encadenarlos y SONG otra vez para terminar; luego VIDEO › SONG exporta la canción entera.</p></div>
+  <div lang="en"><p><b>A–H</b> are 8 patterns. While playing, the next one starts at the end of the loop. The copy button puts this pattern into the next empty one. <b>SONG</b>: tap patterns in order to chain them, SONG again to finish; then VIDEO › SONG exports the whole song.</p></div>
+  <figure><img class="shot" src="img/song.png" alt="Song"></figure>
+
+  <h3 id="m-editor"><span lang="es">EDITOR DE PAD</span><span lang="en">PAD EDITOR</span></h3>
+  <div lang="es">
+    <p>Cuatro pestañas. <b>TEST</b> lo toca con sus efectos.</p>
+    <p><b>SOUND</b>: el corte (manijas verde y roja; abajo de la onda ves los cuadros del clip), ZOOM, TRIM SILENCE, IN TUNE y afinación −12 / −1 / +1 / +12. Cómo toca: un golpe, mientras lo mantienes, encender/apagar o LOOP. Además: repetir el sonido, reversa, se corta solo o se encima, y volumen. El botón LOOP dura lo que el clip o 1/2, 1, 2 o 4 compases; con "estirar para llenar" conserva el tono, o si no se corta / espera. <b>PICTURE</b>: una imagen, GIF o video (o TAKE A PHOTO) es lo que el video muestra de este pad y el sonido se queda; así un sonido tiene imagen. También: reemplazar, borrar sus golpes, borrar el pad, <b>COPY PAD</b> (luego tocas un pad y le pasa lo mismo) y <b>CHOP 12 INTO GROUP</b> (corta el clip en 12 pads del grupo en pantalla, por sus golpes o en partes iguales).</p>
+    <p><b>AUDIO FX</b>: low-pass, high-pass, paneo, ataque, release, stutter (1/8–1/32), bitcrush, room (reverb), eco y tiempo del eco. Hasta abajo está <b>GLITCH</b>.</p>
+    <p><b>LOOK</b> (en cada golpe): espejo alternado, zoom de golpe, flash, temblor, rebote, aplastar, girar, entrar deslizando, invertir alternado, estrobo, separación RGB, glitch, color por nota y desvanecer. Color: brillo, contraste, saturación, tono, posterizar, opacidad, blanco y negro, negativo. Distorsión: blur, pixelar, RGB, ola, caleidoscopio, zoom y rotar. También FIT / FILL, <b>NOT PLAYING</b> (oculto, tenue o visible cuando no suena; viene oculto) y la velocidad del video (normal, sigue el tono, o se ajusta a la nota o al loop).</p>
+    <p><b>KEY & SHAPE</b>: quitar un color (lo eliges sobre la imagen, o AUTO = el fondo) con tolerancia, suavidad y bordes limpios; quitar lo oscuro o lo claro; forma de caja, círculo, polígono, estrella, corazón o diamante, con tamaño, esquinas redondas, contorno y giro.</p>
+  </div>
+  <div lang="en">
+    <p>Four tabs. <b>TEST</b> plays it with its effects.</p>
+    <p><b>SOUND</b>: the cut (green and red handles; under the wave you see the clip's frames), ZOOM, TRIM SILENCE, IN TUNE and tune −12 / −1 / +1 / +12. How it plays: one shot, while held, on/off or LOOP. Also: loop the sound, reverse, cuts itself or overlaps, and volume. The LOOP button lasts the clip or 1/2, 1, 2 or 4 bars; "stretch to fit" keeps the pitch, otherwise it cuts / waits. <b>PICTURE</b>: an image, GIF or video (or TAKE A PHOTO) becomes what the video shows for this pad and the sound stays; that is how a sound gets a picture. Also: replace, erase its hits, delete the pad, <b>COPY PAD</b> (then tap a pad and it gets the same) and <b>CHOP 12 INTO GROUP</b> (cuts the clip into 12 pads of the group on screen, at its hits or in equal parts).</p>
+    <p><b>AUDIO FX</b>: low-pass, high-pass, pan, attack, release, stutter (1/8–1/32), bitcrush, room (reverb), echo and echo time. <b>GLITCH</b> is at the bottom.</p>
+    <p><b>LOOK</b> (on every hit): mirror alternate, zoom punch, flash, shake, bounce, squash, spin, slide in, invert alternate, strobe, RGB split, glitch, color by note and fade out. Color: brightness, contrast, saturation, hue, posterize, opacity, black and white, negative. Distort: blur, pixelate, RGB, wave, kaleido, zoom and rotate. Also FIT / FILL, <b>NOT PLAYING</b> (hidden, faded or visible while it is not sounding; hidden by default) and the video speed (normal, follows the pitch, or fits the note or the loop).</p>
+    <p><b>KEY & SHAPE</b>: remove a color (pick it on the picture, or AUTO = the background) with tolerance, softness and clean edges; remove the dark or light parts; shape box, circle, polygon, star, heart or diamond, with size, round corners, outline and spin.</p>
+  </div>
+  <figure><img class="shot" src="img/edit_audio.png" alt="Pad editor: audio FX"></figure>
+  <figure><img class="shot" src="img/edit_look.png" alt="Pad editor: look"></figure>
+
+  <h3 id="m-glitch">GLITCH</h3>
+  <dl class="keys" lang="es">
+    <dt>GRANULAR</dt><dd>Parte el sonido en granos: tamaño (apagado a 400 ms), densidad, spray (posición al azar), tono por grano y granos al revés.</dd>
+    <dt>SLICE SHUFFLE</dt><dd>Probabilidad de que el siguiente 1/8, 1/16 o 1/32 salte a otro lado o se repita.</dd>
+    <dt>TAPE STOP · WOBBLE</dt><dd>Frena como cinta al soltarlo (o al final de un golpe) · velocidad ondulada tipo VHS.</dd>
+    <dt>RING MOD · DROPOUTS · CD SKIPS</dt><dd>Modulación en anillo · silencios cortos al azar · saltos de CD rayado.</dd>
+    <dt>RANDOM GLITCH</dt><dd>Los mezcla al azar.</dd>
+  </dl>
+  <dl class="keys" lang="en">
+    <dt>GRANULAR</dt><dd>Splits the sound into grains: size (off to 400 ms), density, spray (random position), pitch per grain and backwards grains.</dd>
+    <dt>SLICE SHUFFLE</dt><dd>The chance that the next 1/8, 1/16 or 1/32 jumps somewhere else or repeats.</dd>
+    <dt>TAPE STOP · WOBBLE</dt><dd>Brakes like tape when released (or at the end of a one shot) · warped VHS-like speed.</dd>
+    <dt>RING MOD · DROPOUTS · CD SKIPS</dt><dd>Ring modulation · short random silences · scratched-CD jumps.</dd>
+    <dt>RANDOM GLITCH</dt><dd>Rolls them all.</dd>
+  </dl>
+
+  <h3 id="m-layout"><span lang="es">LAYOUT Y CAPAS</span><span lang="en">LAYOUT AND LAYERS</span></h3>
+  <div lang="es">
+    <p>En el botón de layout, cada pad con imagen es una caja en el video. Arrastra una caja, cambia su tamaño con la esquina blanca o pellizca con dos dedos. La barra de abajo trae las plantillas (GRID, 2×2, 3×3, 4×4, grande + lado, columnas, filas, pila), TO FRONT y FULL. <b>PATTERNS</b> da a cada patrón A–H sus propias cajas, así la imagen cambia con la canción. Con <b>GROUPS</b>, cada grupo A–D tiene su propio layout y el video muestra solo un grupo: el que eliges o el que tocas.</p>
+    <p><b>CAPAS</b> (donde están los pads), como en un programa de dibujo:</p>
+    <ul>
+      <li>La capa de <b>hasta arriba</b> queda al frente y es la celda 1 de las plantillas.</li>
+      <li>Arrastra una fila por su <b>≡</b> para moverla, o usa las flechas.</li>
+      <li><b>FIT / FILL</b>: la imagen completa, o recortada para llenar la caja.</li>
+      <li><b>Toca una fila</b> para elegirla: en el video solo se mueve esa caja, aunque arrastres encima de otra. Tócala otra vez para soltarla.</li>
+      <li>El botón rosa trae al centro una caja que se perdió.</li>
+    </ul>
+    <p>Los PNG y GIF con transparencia se ven transparentes y entran completos (FIT).</p>
+  </div>
+  <div lang="en">
+    <p>On the layout button, each pad with a picture is a box in the video. Drag a box, resize it with the white corner, or pinch with two fingers. The bottom bar has the templates (GRID, 2×2, 3×3, 4×4, big + side, columns, rows, stack), TO FRONT and FULL. <b>PATTERNS</b> gives each pattern A–H its own boxes, so the picture changes with the song. With <b>GROUPS</b>, each group A–D has its own layout and the video shows only one group: the one you pick or the one you play.</p>
+    <p><b>LAYERS</b> (where the pads are), like in a paint program:</p>
+    <ul>
+      <li>The <b>top</b> layer is in front and is cell 1 of the templates.</li>
+      <li>Drag a row by its <b>≡</b> to move it, or use the arrows.</li>
+      <li><b>FIT / FILL</b>: the whole picture, or cut to fill the box.</li>
+      <li><b>Tap a row</b> to choose it: on the video only that box moves, even if you drag over another one. Tap it again to let it go.</li>
+      <li>The pink button brings a lost box back to the middle.</li>
+    </ul>
+    <p>PNG and GIF with transparency stay transparent and come in whole (FIT).</p>
+  </div>
+  <figure><img class="shot" src="img/layers.png" alt="Layers"></figure>
+
+  <h3 id="m-fx">VIDEO FX</h3>
+  <div lang="es"><p>Efectos sobre todo el video. Hay 14 presets: WAVES, TUNNEL, SPIRAL, MELT, KALEIDO, MIRRORS, SLIT, ECHO, STUTTER, SHUFFLE, ACID, THERMAL, FIRE y RAINBOW. Las secciones: FEEDBACK (la última imagen regresa con zoom, giro y tono), TIME (slit-scan, eco, stutter y shuffle de los últimos 16 cuadros), COLOR y ON THE BEAT (pulso de zoom, flash, negativo, o un preset nuevo cada 1, 2 o 4 compases). Pads pequeños para tocar mientras lo ajustas. Va al video y a la toma en vivo. No está en la versión web.</p></div>
+  <div lang="en"><p>Effects over the whole video. There are 14 presets: WAVES, TUNNEL, SPIRAL, MELT, KALEIDO, MIRRORS, SLIT, ECHO, STUTTER, SHUFFLE, ACID, THERMAL, FIRE and RAINBOW. The sections: FEEDBACK (the last picture comes back with zoom, turn and hue), TIME (slit-scan, echo, stutter and shuffle of the last 16 frames), COLOR and ON THE BEAT (zoom pulse, flash, negative, or a new preset every 1, 2 or 4 bars). Small pads to play while you set it. It goes into the video and the live take. Not in the web version.</p></div>
+  <figure><img class="shot" src="img/fx.png" alt="Video FX"></figure>
+
+  <h3 id="m-clips"><span lang="es">CLIPS: DE DÓNDE SALEN</span><span lang="en">CLIPS: WHERE THEY COME FROM</span></h3>
+  <dl class="keys" lang="es">
+    <dt>FILES</dt><dd>Videos, GIFs, imágenes y sonidos. En PC también puedes arrastrarlos a la ventana.</dd>
+    <dt>CAMERA · MICROPHONE</dt><dd>Graba un video · graba un sonido al siguiente pad.</dd>
+    <dt>LIVE CAMERA</dt><dd>Un pad que muestra la cámara en ese momento (en PC, la webcam).</dd>
+    <dt>GRAB ANOTHER APP</dt><dd>Graba la imagen y el sonido de otra app o ventana, máximo 30 s.</dd>
+    <dt>YOUTUBE</dt><dd><b>PC</b>: pega el link o toca RANDOM, luego DOWNLOAD INTO A PAD. Usa yt-dlp, que viene en el zip; toma 30 s, desde el <code>?t=</code> del link. <b>Teléfono</b>: el video se ve dentro de Pocket mientras se graba. También puedes compartir un link desde la app de YouTube. <b>Web</b>: lo tocas en el panel y GRAB. Usa solo videos que puedas usar.</dd>
+    <dt>RANDOM (ARCHIVE)</dt><dd>Una película, comercial, caricatura o radio vieja al azar del Internet Archive.</dd>
+  </dl>
+  <dl class="keys" lang="en">
+    <dt>FILES</dt><dd>Videos, GIFs, pictures and sounds. On the PC you can also drag them onto the window.</dd>
+    <dt>CAMERA · MICROPHONE</dt><dd>Record a video · record a sound into the next pad.</dd>
+    <dt>LIVE CAMERA</dt><dd>A pad that shows the camera right now (on the PC, the webcam).</dd>
+    <dt>GRAB ANOTHER APP</dt><dd>Records the picture and sound of another app or window, 30 s at most.</dd>
+    <dt>YOUTUBE</dt><dd><b>PC</b>: paste the link or tap RANDOM, then DOWNLOAD INTO A PAD. It uses yt-dlp, which comes in the zip; it takes 30 s, from the link's <code>?t=</code>. <b>Phone</b>: the video plays inside Pocket while it is recorded. You can also share a link from the YouTube app. <b>Web</b>: play it in the panel and GRAB. Only use videos you may use.</dd>
+    <dt>RANDOM (ARCHIVE)</dt><dd>A random film, ad, cartoon or old radio show from the Internet Archive.</dd>
+  </dl>
+
+  <h3 id="m-video"><span lang="es">EXPORTAR EL VIDEO</span><span lang="en">EXPORT THE VIDEO</span></h3>
+  <div lang="es"><p><b>VIDEO</b>: forma 16:9, 9:16 o 1:1; el loop de 1 a 8 veces o la canción; MAKE IT. Luego SAVE AS (eliges carpeta), GALLERY o SHARE. <b>LIVE TAKE</b> graba lo que tocas, imagen y sonido, hasta STOP TAKE.</p></div>
+  <div lang="en"><p><b>VIDEO</b>: shape 16:9, 9:16 or 1:1; the loop 1 to 8 times or the song; MAKE IT. Then SAVE AS (choose a folder), GALLERY or SHARE. <b>LIVE TAKE</b> records what you play, picture and sound, until STOP TAKE.</p></div>
+  <figure><img class="shot" src="img/export_screen.png" alt="Export"></figure>
+
+  <h3 id="m-ko">EP-133 K.O. II</h3>
+  <div lang="es">
+    <p>Conéctala por USB: al PC, al teléfono con un cable USB-C OTG, o a la web en Chrome, Edge, Opera o Firefox (no Safari). Los pads de Pocket están en el orden de la KO II: el pad B7 de Pocket es el pad B7 de la KO II.</p>
+    <p><b>Interruptor POCKET / KO II</b> (junto a los grupos):</p>
+    <ul>
+      <li><b>POCKET</b>: la KO II es un controlador y suena Pocket. Baja el volumen de la KO II, porque no se puede silenciar por MIDI.</li>
+      <li><b>KO II</b>: Pocket se calla y cada golpe suena en la KO II, mientras Pocket muestra el video.</li>
+    </ul>
+  </div>
+  <div lang="en">
+    <p>Plug it in with USB: to the PC, to the phone with a USB-C OTG cable, or to the web in Chrome, Edge, Opera or Firefox (not Safari). Pocket's pads are in the KO II order: Pocket pad B7 is KO II pad B7.</p>
+    <p><b>POCKET / KO II switch</b> (next to the groups):</p>
+    <ul>
+      <li><b>POCKET</b>: the KO II is a controller and Pocket sounds. Turn the KO II's volume down, because it cannot be muted by MIDI.</li>
+      <li><b>KO II</b>: Pocket goes quiet and every hit plays on the KO II, while Pocket shows the video.</li>
+    </ul>
+  </div>
+  <dl class="keys" lang="es">
+    <dt>KO II MIDI</dt><dd>LEARN para reasignar pads. Tempo: OFF, FOLLOW THE KO II o POCKET LEADS (en la KO II: SYSTEM 101 o 102). FOLLOW THE KO II'S GROUP y A-D ALSO CHANGES THE KO II.</dd>
+    <dt>SEND ALL / SEND GROUP</dt><dd>Con dos toques, sube los sonidos a slots libres y los pone en el mismo pad del proyecto abierto en la KO II. Pocket comprueba cada pad.</dd>
+    <dt>RAW / WITH AUDIO FX</dt><dd>Mandar el corte tal cual, o con sus efectos de audio impresos (tono, filtros, glitch, eco, reverb…).</dd>
+    <dt>UNDO ON KO II</dt><dd>Regresa los pads como estaban y borra los sonidos que subió Pocket.</dd>
+    <dt>BRING KO II GROUP</dt><dd>Trae los 12 pads de un grupo de la KO II a Pocket.</dd>
+    <dt>SHOW KO II PAD NAMES</dt><dd>Cada pad muestra qué sonido tiene en la KO II.</dd>
+    <dt>RECORD THE KO II</dt><dd>Graba el audio USB de la KO II a un pad.</dd>
+    <dt>CHOP 12</dt><dd>En el editor: corta un clip en 12 y lo manda a un grupo de la KO II.</dd>
+  </dl>
+  <dl class="keys" lang="en">
+    <dt>KO II MIDI</dt><dd>LEARN to reassign pads. Tempo: OFF, FOLLOW THE KO II or POCKET LEADS (on the KO II: SYSTEM 101 or 102). FOLLOW THE KO II'S GROUP and A-D ALSO CHANGES THE KO II.</dd>
+    <dt>SEND ALL / SEND GROUP</dt><dd>With two taps, uploads the sounds into free slots and puts them on the same pad of the project open on the KO II. Pocket checks every pad.</dd>
+    <dt>RAW / WITH AUDIO FX</dt><dd>Send the cut as it is, or with its audio effects printed in (tune, filters, glitch, echo, reverb…).</dd>
+    <dt>UNDO ON KO II</dt><dd>Puts the pads back as they were and deletes the sounds Pocket uploaded.</dd>
+    <dt>BRING KO II GROUP</dt><dd>Brings the 12 pads of a KO II group into Pocket.</dd>
+    <dt>SHOW KO II PAD NAMES</dt><dd>Each pad shows which sound it has on the KO II.</dd>
+    <dt>RECORD THE KO II</dt><dd>Records the KO II's USB audio into a pad.</dd>
+    <dt>CHOP 12</dt><dd>In the editor: cuts a clip into 12 and sends it to a KO II group.</dd>
+  </dl>
+  <figure><img class="shot" src="img/ko2_samples.png" alt="KO II samples"></figure>
+  <p class="note" lang="es">Usa el protocolo no oficial de la comunidad (<a href="https://github.com/kmorrill/ep-series-sysex">kmorrill/ep-series-sysex</a>). Si la KO II muestra un error, apágala y préndela. Los nombres de sonido son de 16 caracteres como máximo. No está afiliado con Teenage Engineering.</p>
+  <p class="note" lang="en">It uses the unofficial community protocol (<a href="https://github.com/kmorrill/ep-series-sysex">kmorrill/ep-series-sysex</a>). If the KO II shows an error, turn it off and on. Sound names are 16 characters at most. Not affiliated with Teenage Engineering.</p>
+
+  <h3 id="m-projects"><span lang="es">PROYECTOS</span><span lang="en">PROJECTS</span></h3>
+  <div lang="es"><p>En Logo › PROJECT: <b>NEW</b> (vacío; el que estaba se queda guardado), <b>SAVE AS</b> (un nombre), <b>OPEN</b> (la lista) y <b>DELETE ALL</b> (dos toques: borra todos los proyectos y sus clips; los videos exportados se quedan).</p></div>
+  <div lang="en"><p>In Logo › PROJECT: <b>NEW</b> (empty; the open one stays saved), <b>SAVE AS</b> (a name), <b>OPEN</b> (the list) and <b>DELETE ALL</b> (two taps: deletes every project and its clips; exported videos stay).</p></div>
+  <figure><img class="shot" src="img/project.png" alt="Projects"></figure>
+
+  <h3 id="m-phone"><span lang="es">TELÉFONO Y PC</span><span lang="en">PHONE AND PC</span></h3>
+  <div lang="es"><p><b>Teléfono</b> (Logo › PHONE): la fuerza del toque es el volumen, vibra en cada golpe, inclinarlo filtra la mezcla y sacudirlo repite el último 1/16. Teclados MIDI por USB o Bluetooth. Desde la galería, WhatsApp o Archivos puedes compartir un clip a Pinguus Pocket. AUTO-CHOP corta un clip por sus golpes en los pads vacíos.</p>
+  <p><b>PC</b>: teclado numérico, o la fila de arriba 7 8 9 4 5 6 1 2 3 . 0 Enter; F1–F4 cambian de grupo. Arrastra archivos a la ventana. Los videos usan Media Foundation de Windows, sin instalar nada.</p></div>
+  <div lang="en"><p><b>Phone</b> (Logo › PHONE): how hard you touch sets the volume, it vibrates on hits, tilting filters the mix and shaking repeats the last 1/16. MIDI keyboards over USB or Bluetooth. From the gallery, WhatsApp or Files you can share a clip to Pinguus Pocket. AUTO-CHOP cuts a clip at its hits into the empty pads.</p>
+  <p><b>PC</b>: numpad, or the top row 7 8 9 4 5 6 1 2 3 . 0 Enter; F1–F4 change group. Drag files onto the window. Videos go through Windows' Media Foundation, nothing to install.</p></div>
+
+  <h3 id="m-build"><span lang="es">COMPILAR</span><span lang="en">BUILD FROM SOURCE</span></h3>
+  <pre>android\build_pc.bat              # Windows: MSYS2 mingw64 + raylib
+bash android/build_android.sh     # Android SDK 34/36, NDK r27c, JDK 17, Python 3
+bash android/build_web.sh         # Emscripten SDK (EMSDK_DIR)</pre>
+  <p lang="es">Detalles en <a href="https://github.com/BooleanMuse/Pinguus-Pocket/blob/main/android/README.md">android/README.md</a>.</p>
+  <p lang="en">Details in <a href="https://github.com/BooleanMuse/Pinguus-Pocket/blob/main/android/README.md">android/README.md</a>.</p>
+</section>
+</main>
+
+<footer>
+  <span lang="es">Pinguus Pocket · MIT © 2026 Skarmuse · hecho con <a href="https://www.raylib.com">raylib</a> · no afiliado con Teenage Engineering</span>
+  <span lang="en">Pinguus Pocket · MIT © 2026 Skarmuse · made with <a href="https://www.raylib.com">raylib</a> · not affiliated with Teenage Engineering</span>
+</footer>
+
+<script>
+// language: remembered on this browser
+function setLang(l) {
+  document.body.className = l; document.documentElement.lang = l;
+  document.querySelectorAll('.lang .btn').forEach(b => b.classList.toggle('on', b.dataset.l === l));
+  try { localStorage.setItem('pp_lang', l); } catch (e) { }
+}
+document.querySelectorAll('.lang .btn').forEach(b => b.onclick = () => setLang(b.dataset.l));
+try { const l = localStorage.getItem('pp_lang') || ((navigator.language || '').startsWith('es') ? 'es' : 'en'); setLang(l); } catch (e) { }
+// the pads in the hero play little beeps (like the app's pads)
+const labels = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '.', '0', 'E'];
+const clips = { 0: ['#ff5f5f', 'drums'], 1: ['#ff9a3c', 'blob'], 2: ['#ffde5a', 'squares'], 3: ['#78e68c', 'sun'], 4: ['#6ec8ff', 'chord'] };
+const pads = document.getElementById('pads'); let ac = null;
+labels.forEach((t, i) => {
+  const d = document.createElement('div'); d.className = 'pad'; d.textContent = t;
+  if (clips[i]) { d.classList.add('clip'); d.style.setProperty('--c', clips[i][0]); d.innerHTML = t + '<small>' + clips[i][1] + '</small>'; }
+  d.onpointerdown = () => {
+    d.classList.add('hit'); setTimeout(() => d.classList.remove('hit'), 120);
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain(), f = 110 * Math.pow(2, [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24, 27][i] / 12);
+      o.type = i % 3 === 0 ? 'square' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.15, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.25);
+      o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.26);
+    } catch (e) { }
+  };
+  pads.appendChild(d);
+});
+</script>
+</body>
+</html>
